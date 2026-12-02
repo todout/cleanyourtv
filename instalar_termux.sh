@@ -62,6 +62,7 @@ adb -s "$TARGET" push "$TMP_CFG" "/sdcard/Android/data/com.gathin.tvhome/files/c
 echo "==> Configurando CleanYourTV como Inicio ..."
 adb_sh "pm disable-user --user 0 com.spocky.projengmenu" || true
 adb_sh "pm grant com.gathin.tvhome android.permission.WRITE_SECURE_SETTINGS" || true
+adb_sh "appops set com.gathin.tvhome GET_USAGE_STATS allow" || true
 adb_sh "cmd package set-home-activity com.gathin.tvhome/.MainActivity" || true
 adb_sh "cmd role add-role-holder android.app.role.HOME com.gathin.tvhome" || true
 

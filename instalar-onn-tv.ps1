@@ -24,6 +24,7 @@ if (Test-Path $CfgPath) {
 
 & $AdbPath -s $Target shell pm disable-user --user 0 com.spocky.projengmenu
 & $AdbPath -s $Target shell pm grant com.gathin.tvhome android.permission.WRITE_SECURE_SETTINGS
+& $AdbPath -s $Target shell appops set com.gathin.tvhome GET_USAGE_STATS allow
 & $AdbPath -s $Target shell cmd package set-home-activity com.gathin.tvhome/.MainActivity
 & $AdbPath -s $Target shell cmd role add-role-holder android.app.role.HOME com.gathin.tvhome
 

@@ -222,6 +222,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** vpn_pill: the VPN shown as its own pill (btnVpn) instead of a badge in the network pill. Off with top_menu. */
     private boolean vpnPill;
     private TextView btnVpn;
+    private TextView btnRecents;
     /** The VpnBadge pill state btnVpn shows, so a refresh that changes nothing does not restyle it. */
     private int vpnPillState = VpnBadge.PILL_HIDDEN;
     /** icon_only_vpn: the VPN pill is a round lock button; off, it keeps the plain glass look saved here. */
@@ -643,6 +644,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         vpnApp = cfg.vpnApp;
         vpnPill = cfg.vpnPill && !cfg.topMenu;
         btnVpn = findViewById(R.id.btnVpn);
+        btnRecents = findViewById(R.id.btnRecents);
         moduleCards = cfg.moduleCards;
         hiddenApps = new HashSet<>(cfg.hiddenApps);
         libraryExcludedApps = new HashSet<>(cfg.libraryExcludedApps);
@@ -876,6 +878,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnInputs.setOnClickListener(v -> showInputs());
         btnWifi.setOnClickListener(v -> openNetworkPill());
         btnVpn.setOnClickListener(v -> openVpnPill());
+        if (btnRecents != null) {
+            btnRecents.setOnClickListener(v -> RecentAppsDialog.show(this, vpnApp, reducedMotion));
+        }
         btnWifi.setOnLongClickListener(v -> {
             open(systemIntent(Settings.ACTION_WIFI_SETTINGS));
             return true;
@@ -920,6 +925,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             showInputsPill = false;
             btnInputs.setVisibility(View.GONE);
             btnWifi.setVisibility(View.GONE);
+            if (btnRecents != null) btnRecents.setVisibility(View.GONE);
             ((TextView) btnSettings).setText(R.string.settings);
             ((TextView) btnSettings).setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_settings, 0, 0, 0);
             if (!iconOnlyButtons) makeIconOnly((TextView) btnSettings);
@@ -969,12 +975,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnInputs.setOnKeyListener(pillKeys);
         btnWifi.setOnKeyListener(pillKeys);
         btnVpn.setOnKeyListener(pillKeys);
+        if (btnRecents != null) btnRecents.setOnKeyListener(pillKeys);
         btnSettings.setOnKeyListener(pillKeys);
         btnReorder.setOnKeyListener(pillKeys);
         btnLibraryTop.setOnKeyListener(pillKeys);
         for (View button : topAppButtons) button.setOnKeyListener(pillKeys);
         if (advancedEffects) {
             List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings));
+            if (btnRecents != null) pills.add(btnRecents);
             pills.addAll(topAppButtons);
             for (View button : pills) {
                 button.setOnFocusChangeListener((view, focused) -> view.animate()
@@ -1108,6 +1116,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         WallpaperInfoDialog.dismissCurrent();
+        RecentAppsDialog.dismissCurrent();
         if (openLauncherSettingsIfAsked(intent)) return;
         if (openLibraryIfAsked(intent)) return;
         if (openInputsIfAsked(intent)) return;
@@ -3275,11 +3284,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 btnVpn.setText("");
                 btnVpn.setContentDescription(getString(up ? R.string.vpn : R.string.vpn_off));
                 btnVpn.setBackground(vpnPlainBackground.newDrawable());
-                btnVpn.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_tailscale, 0, 0, 0);
-                int restInk = up ? 0xFFFFFFFF : 0x66FFFFFF;
-                btnVpn.setCompoundDrawableTintList(new ColorStateList(
-                        new int[][]{new int[]{android.R.attr.state_focused}, new int[0]},
-                        new int[]{0xFF111111, restInk}));
+                btnVpn.setCompoundDrawableTintList(null);
+                btnVpn.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                        up ? R.drawable.ic_tailscale_state_on : R.drawable.ic_tailscale_state_off, 0, 0, 0);
                 btnVpn.setVisibility(View.VISIBLE);
                 return;
             }
