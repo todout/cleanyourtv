@@ -16,6 +16,10 @@ if [ -d "$HOME" ]; then
     TMP_APK="$HOME/CleanYourTV-OnnTV.apk"
     TMP_CFG="$HOME/cleanyourtv-config.json"
 fi
+if command -v cygpath >/dev/null 2>&1; then
+    TMP_APK="$(cygpath -m "$TMP_APK")"
+    TMP_CFG="$(cygpath -m "$TMP_CFG")"
+fi
 
 if ! command -v adb >/dev/null 2>&1; then
     echo "[ERROR] adb no está instalado. En Termux ejecutá: pkg install android-tools curl"
