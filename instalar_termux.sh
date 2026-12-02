@@ -5,6 +5,8 @@
 #   curl -sL https://raw.githubusercontent.com/todout/cleanyourtv/main/instalar_termux.sh | bash -s -- IP_TV:5555
 # ==============================================================================
 set -e
+export MSYS_NO_PATHCONV=1
+export MSYS2_ARG_CONV_EXCL="*"
 
 APK_URL="https://github.com/todout/cleanyourtv/releases/latest/download/CleanYourTV-OnnTV.apk"
 CONFIG_URL="https://raw.githubusercontent.com/todout/cleanyourtv/main/config.json"
